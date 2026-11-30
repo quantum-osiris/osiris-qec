@@ -1,0 +1,43 @@
+ORGANISM ShorPeriodProbe_N15 {
+  GENOME {
+    target_modulus: 15
+    coprime_base: 7
+    counting_qubits: 4   // q[0..3], big-endian k = 8*q[0] + 4*q[1] + 2*q[2] + q[3]
+    work_qubits: 4       // q[4..7], initialized to |0001>
+    simulator_backend: "bluequbit:cpu"  // SIMULATED (hardware: false)
+    hardware_target: "ibm_fez"          // operator-gated PHYSICAL_QPU
+  }
+
+  CHROMOSOME PeriodFindingCircuit {
+    GENE InitSuperposition {
+      APPLY H ON q[0..3]
+      APPLY X ON q[7]
+    }
+    GENE ControlledModExp {
+      // U on q[3]: 7x mod 15 = 15 - (8x mod 15)
+      APPLY CSWAP(q[3], q[6], q[7])
+      APPLY CSWAP(q[3], q[5], q[6])
+      APPLY CSWAP(q[3], q[4], q[5])
+      APPLY CX(q[3], q[4])
+      APPLY CX(q[3], q[5])
+      APPLY CX(q[3], q[6])
+      APPLY CX(q[3], q[7])
+      // U^2 on q[2]: 4x mod 15
+      APPLY CSWAP(q[2], q[4], q[6])
+      APPLY CSWAP(q[2], q[5], q[7])
+      // 7^4 == 1 mod 15: q[1], q[0] need no controlled gates
+    }
+    GENE InverseQFT {
+      APPLY IQFT ON q[0..3]
+    }
+    GENE MeasurePhase {
+      MEASURE q[0..3] -> c[0..3]
+    }
+  }
+
+  FITNESS {
+    metric: "peak_phase_snr"
+    expected_peaks_c0_to_c3: [0, 4, 8, 12]
+    require_rfc8785_receipt: true
+  }
+}

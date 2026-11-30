@@ -21,9 +21,37 @@ GENESIS_PREV_SHA256 = "0" * 64
 WILSON_Z_95 = 1.959963984540054
 RFC8785_SERIALIZER_ID = f"rfc8785=={getattr(rfc8785, '__version__', '0.1.4')}"
 
+LEGACY_VERSION = 1
+CURRENT_VERSION = 2
+SUPPORTED_VERSIONS = (LEGACY_VERSION, CURRENT_VERSION)
+
 
 class LedgerError(RuntimeError):
     """Raised when RFC 8785 canonicalization, hash integrity, or chain verification fails."""
+
+
+class UnsupportedVersionError(ValueError):
+    """Semantic rejection of a ledger entry's payload schema version."""
+
+    def __init__(self, version: Any):
+        self.version = version
+        super().__init__(f"unsupported ledger payload version {version!r} (supported: {SUPPORTED_VERSIONS})")
+
+
+def check_version(v: Any) -> int:
+    """Strictly validate an explicit version value: booleans, strings, null,
+    floats and unsupported integers are all rejected with UnsupportedVersionError."""
+    if isinstance(v, bool) or not isinstance(v, int) or v not in SUPPORTED_VERSIONS:
+        raise UnsupportedVersionError(v)
+    return v
+
+
+def entry_version(entry: Dict[str, Any]) -> int:
+    """Payload schema version of a ledger entry. Missing 'v' is legacy v1; no
+    default is inserted into the persisted record or its hash preimage."""
+    if "v" not in entry:
+        return LEGACY_VERSION
+    return check_version(entry["v"])
 
 
 def canonicalize(payload: Dict[str, Any]) -> bytes:
@@ -113,9 +141,12 @@ def create_pre_submit_entry(
     target: str,
     *,
     execution_id: str | None = None,
+    version: int = CURRENT_VERSION,
 ) -> Dict[str, Any]:
     """Create a write-ahead `pre_submit` record prior to local or QNexus execution."""
+    check_version(version)
     return {
+        "v": version,
         "execution_id": execution_id or uuid.uuid4().hex[:8],
         "protocol": str(manifest.get("protocol", "OSIRIS-QEC-002")),
         "stage": "pre_submit",
@@ -142,9 +173,12 @@ def create_completed_entry(
     wilson_lower_bound: float,
     passed: bool,
     extra: Dict[str, Any] | None = None,
+    version: int = CURRENT_VERSION,
 ) -> Dict[str, Any]:
     """Build a post-execution record chained to `pre_entry`."""
+    check_version(version)
     rec: Dict[str, Any] = {
+        "v": version,
         "execution_id": pre_entry["execution_id"],
         "protocol": pre_entry.get("protocol", "OSIRIS-QEC-002"),
         "stage": stage,
@@ -169,7 +203,7 @@ def create_completed_entry(
     return rec
 
 
-def read_ledger(ledger_file: Path | str) -> List[Dict[str, Any]]:
+def read_ledger(ledger_file: Path | str, *, validate_version: bool = True) -> List[Dict[str, Any]]:
     path = Path(ledger_file)
     if not path.exists():
         raise LedgerError(f"Ledger not found: {path}")
@@ -184,6 +218,8 @@ def read_ledger(ledger_file: Path | str) -> List[Dict[str, Any]]:
             raise LedgerError(f"Malformed JSON on line {idx} of {path}: {exc}") from exc
         if not isinstance(obj, dict):
             raise LedgerError(f"Line {idx} of {path} is not a JSON object.")
+        if validate_version:
+            entry_version(obj)
         rows.append(obj)
     if not rows:
         raise LedgerError(f"Ledger file is empty: {path}")

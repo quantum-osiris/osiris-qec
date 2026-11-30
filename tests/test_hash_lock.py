@@ -11,11 +11,19 @@ import pytest
 from pytket import Circuit
 
 from osiris_cli.ledger import (
+    CURRENT_VERSION,
+    LEGACY_VERSION,
     LedgerError,
+    UnsupportedVersionError,
     append_ledger,
     canonical_json,
     canonicalize,
+    check_version,
     compute_wilson_lower_bound,
+    create_completed_entry,
+    create_pre_submit_entry,
+    entry_version,
+    read_ledger,
     sha256_hex,
     verify_ledger_file,
 )
@@ -244,3 +252,48 @@ def test_frozen_wilson_threshold_table_exact() -> None:
         assert compute_wilson_lower_bound(min_k, shots) > 0.99
         if min_k > 0:
             assert compute_wilson_lower_bound(min_k - 1, shots) <= 0.99
+
+
+def test_ledger_v2_payload_versioning_and_v1_compatibility(tmp_path: Path) -> None:
+    ledger_path = tmp_path / "run-v2.json"
+    manifest = load_manifest(ROOT / "hardware" / "experiment_manifest_v1_1_1.json")
+    # 1. Legacy v1 entry without "v"
+    v1_rec = append_ledger(
+        ledger_path,
+        {"execution_id": "v1legacy", "stage": "pre_submit", "target": "selene", "shots": 512},
+    )
+    assert "v" not in v1_rec
+    assert entry_version(v1_rec) == LEGACY_VERSION == 1
+
+    # 2. Modern v2 entries created by create_pre_submit_entry / create_completed_entry
+    pre_v2 = create_pre_submit_entry(manifest, 1000, "h2-1", execution_id="v2run001")
+    assert pre_v2["v"] == CURRENT_VERSION == 2
+    saved_pre = append_ledger(ledger_path, pre_v2)
+    comp_v2 = create_completed_entry(
+        saved_pre,
+        raw_fidelity=1.0,
+        postselected_fidelity=1.0,
+        wilson_lower_bound=0.996,
+        passed=True,
+    )
+    assert comp_v2["v"] == CURRENT_VERSION == 2
+    append_ledger(ledger_path, comp_v2)
+
+    # Chain verification passes across mixed v1 -> v2 entries
+    summary = verify_ledger_file(ledger_path)
+    assert summary["entry_count"] == 3
+    assert summary["chain_valid"] is True
+    rows = read_ledger(ledger_path)
+    assert [entry_version(r) for r in rows] == [1, 2, 2]
+
+    # Unsupported future version still verifies hash chain but fails semantic read_ledger()
+    append_ledger(
+        ledger_path,
+        {"v": 99, "execution_id": "future99", "stage": "pre_submit", "target": "selene", "shots": 512},
+    )
+    assert verify_ledger_file(ledger_path)["chain_valid"] is True
+    with pytest.raises(UnsupportedVersionError):
+        read_ledger(ledger_path)
+    for bad in (0, 3, -1, True, False, "2", None, 2.0):
+        with pytest.raises(UnsupportedVersionError):
+            check_version(bad)

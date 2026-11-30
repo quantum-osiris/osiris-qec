@@ -12,6 +12,10 @@
     "entry_sha256"
   ],
   "properties": {
+    "v": {
+      "type": "integer",
+      "enum": [1, 2]
+    },
     "execution_id": {
       "type": "string",
       "minLength": 6
