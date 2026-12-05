@@ -16,12 +16,11 @@ Implements the corrected OSIRIS Shor Period-Finding Benchmark specification:
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from fractions import Fraction
 import hashlib
 import math
-import os
 import platform
+from datetime import datetime, timezone
+from fractions import Fraction
 from typing import Any
 
 import numpy as np
@@ -178,21 +177,39 @@ def build_shor_n21_a2() -> QuantumCircuit:
     return build_shor_permutation_circuit(mod=21, base=2, n_count=8, n_work=5, name="osiris_shor_n21_a2")
 
 
+def _minimize_order(r: int, base: int, mod: int) -> int:
+    """Reduce a valid exponent `a^r == 1 mod N` to the minimal multiplicative order dividing `r`."""
+    changed = True
+    while changed:
+        changed = False
+        for d in range(2, r + 1):
+            if r % d == 0 and r // d >= 1 and pow(base, r // d, mod) == 1:
+                r //= d
+                changed = True
+                break
+    return r
+
+
 def continued_fraction_period(y: int, n_count: int, mod: int, base: int) -> int | None:
     """Extract candidate order r from measured phase bin y / 2^n_count via continued fractions.
 
-    Returns the smallest convergent denominator 1 <= r < mod (or small multiple 2*r, 3*r < mod)
-    satisfying pow(base, r, mod) == 1, or None if no valid period is recovered.
+    Rejects trivial zero-phase convergents (`frac.numerator == 0` or `r0 == 1`, such as
+    `y in {1..6}` at `n_count=8, mod=21`) so small-bin rounding to `0/1` never brute-forces
+    candidate orders. Tests candidate multiples `r = r0 * mult < mod` strictly via `a^r == 1 mod N`,
+    reducing multiples (e.g., `r0 = 12` or `18` -> `6`) to the minimal order.
     """
     if y <= 0:
         return None
     q_dim = 1 << n_count
     frac = Fraction(y, q_dim).limit_denominator(mod)
+    if frac.numerator <= 0 or frac.denominator <= 1:
+        return None
     r0 = frac.denominator
-    for mult in (1, 2, 3, 4):
+    max_mult = max(1, (mod - 1) // r0)
+    for mult in range(1, min(max_mult, 8) + 1):
         r = r0 * mult
-        if 1 <= r < mod and pow(base, r, mod) == 1:
-            return r
+        if 1 < r < mod and pow(base, r, mod) == 1:
+            return _minimize_order(r, base, mod)
     return None
 
 
@@ -332,14 +349,14 @@ def make_receipt(qc: QuantumCircuit, counts: dict[str, int], est, backend: str) 
     return core
 
 
-def main(device: str = "cpu") -> dict:
-    import bluequbit
+def main(device: str = "cpu", execution_mode: str = "local") -> dict:
+    from dataclasses import asdict
+    from osiris_qec.bluequbit_provider import GovernedBlueQubitAdapter
 
     qc = build_shor_n15_a7()
-    bq = bluequbit.init(os.environ["BLUEQUBIT_API_TOKEN"])
-    est = bq.estimate(qc, device=device)
-    res = bq.run(qc, device=device, shots=SHOTS)
-    return make_receipt(qc, dict(res.get_counts()), est, f"bluequbit:{device}")
+    adapter = GovernedBlueQubitAdapter(execution_mode=execution_mode)
+    _, receipt = adapter.execute(qc, device=device, shots=SHOTS)
+    return asdict(receipt)
 
 
 if __name__ == "__main__":

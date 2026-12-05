@@ -19,6 +19,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+bluequbit = [
+  "bluequbit==0.19.1b1",
+]
 quantinuum = [
   "pytket-quantinuum==0.59.3",
   "qnexus==0.51.4",

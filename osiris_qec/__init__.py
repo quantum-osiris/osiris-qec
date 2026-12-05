@@ -1,5 +1,15 @@
 """OSIRIS-QEC v1.1.0 package namespace."""
 
+from .bluequbit_provider import (
+    SUPPORTED_BLUEQUBIT_DEVICES,
+    BlueQubitBackendCapability,
+    BlueQubitExecutionReceipt,
+    BlueQubitGovernanceError,
+    GovernedBlueQubitAdapter,
+    coerce_qiskit_circuit,
+    discover_bluequbit_backends,
+    validate_bluequbit_credential_env,
+)
 from .wen_plaquette_pass import (
     FROZEN_H2_ISA_SHA256,
     FROZEN_PRECOMPILE_SHA256,
@@ -62,4 +72,12 @@ __all__ = [
     "PostPrepYResult",
     "inject_y_error_after_prep",
     "run_postprep_y_error_sweep",
+    "SUPPORTED_BLUEQUBIT_DEVICES",
+    "BlueQubitBackendCapability",
+    "BlueQubitExecutionReceipt",
+    "BlueQubitGovernanceError",
+    "GovernedBlueQubitAdapter",
+    "coerce_qiskit_circuit",
+    "discover_bluequbit_backends",
+    "validate_bluequbit_credential_env",
 ]
