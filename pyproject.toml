@@ -27,6 +27,7 @@ quantinuum = [
   "qnexus==0.51.4",
 ]
 verification = [
+  "bluequbit==0.19.1b1",
   "pytket-qiskit>=0.79.0",
   "qiskit>=2.6.0",
   "qiskit-aer>=0.18.0",
