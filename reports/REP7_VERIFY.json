@@ -1,0 +1,168 @@
+{
+  "checks": [
+    {
+      "name": "commit_982d425_present",
+      "passed": true,
+      "detail": "HEAD=5d1e01bc7b165aef9ad08e57adc79b487d7e20b9"
+    },
+    {
+      "name": "commit_982d425_exists",
+      "passed": true,
+      "detail": "commit"
+    },
+    {
+      "name": "commit_5d1e01b_exists",
+      "passed": true,
+      "detail": "commit"
+    },
+    {
+      "name": "raw_hash_baseline_data",
+      "passed": true,
+      "detail": "d32d1e67a3ff27570a340c70d549b89be9402e485daba38f751bd7e215a33aa3"
+    },
+    {
+      "name": "job_id_binding_baseline_data",
+      "passed": true,
+      "detail": "dcgoehdq9bcs73a9k6pg"
+    },
+    {
+      "name": "raw_hash_baseline_echo",
+      "passed": true,
+      "detail": "f1f11272aa40b500892b1774fe86e7c89e1e097366fa7e1a461f324dac0f5f18"
+    },
+    {
+      "name": "job_id_binding_baseline_echo",
+      "passed": true,
+      "detail": "dcgoeh2sm80s73dsho3g"
+    },
+    {
+      "name": "raw_hash_dd_data",
+      "passed": true,
+      "detail": "250e7249d81580fe1228174fb63ef546ff77f865be116eb2b45041caa63dc79d"
+    },
+    {
+      "name": "job_id_binding_dd_data",
+      "passed": true,
+      "detail": "dcgoejoo52fc7384b660"
+    },
+    {
+      "name": "raw_hash_dd_echo",
+      "passed": true,
+      "detail": "4007a4484701b4443453859d26900242d9e0c78a5cafbb9d4e97e72fdf042486"
+    },
+    {
+      "name": "job_id_binding_dd_echo",
+      "passed": true,
+      "detail": "dcgoejtq9bcs73a9k6tg"
+    },
+    {
+      "name": "register_mapping_baseline_data",
+      "passed": true,
+      "detail": "regs={'syn_r0': 6, 'data': 7}"
+    },
+    {
+      "name": "shot_counts_baseline_data",
+      "passed": true,
+      "detail": "{4096}"
+    },
+    {
+      "name": "register_mapping_baseline_echo",
+      "passed": true,
+      "detail": "regs={'echo': 2}"
+    },
+    {
+      "name": "shot_counts_baseline_echo",
+      "passed": true,
+      "detail": "{512}"
+    },
+    {
+      "name": "register_mapping_dd_data",
+      "passed": true,
+      "detail": "regs={'syn_r0': 6, 'data': 7}"
+    },
+    {
+      "name": "shot_counts_dd_data",
+      "passed": true,
+      "detail": "{4096}"
+    },
+    {
+      "name": "register_mapping_dd_echo",
+      "passed": true,
+      "detail": "regs={'echo': 2}"
+    },
+    {
+      "name": "shot_counts_dd_echo",
+      "passed": true,
+      "detail": "{512}"
+    },
+    {
+      "name": "reproduce_P_L_baseline_data",
+      "passed": true,
+      "detail": "reported=0.297259521484375 recomputed=0.297259521484375"
+    },
+    {
+      "name": "reproduce_P_L_dd_data",
+      "passed": true,
+      "detail": "reported=0.361248779296875 recomputed=0.361248779296875"
+    },
+    {
+      "name": "reproduce_echo_baseline_echo",
+      "passed": true,
+      "detail": "reported=0.05859375 recomputed=0.05859375"
+    },
+    {
+      "name": "reproduce_echo_dd_echo",
+      "passed": true,
+      "detail": "reported=0.0634765625 recomputed=0.0634765625"
+    }
+  ],
+  "classification": {},
+  "p_l_audit": {
+    "definition": "P_L here = per-shot probability that terminal data-register parity differs from the per-pub majority parity (uniform prior over logical {0,1}); NOT a full Blossom logical-decode error rate",
+    "is_logical_decoding": false,
+    "classification_of_current_result": "provisional logical-error estimator (majority-parity), not graph decoding"
+  },
+  "evidence_ranking": {
+    "raw_measurements": "provider pickles + decoded bitstrings (frozen, hashed)",
+    "derived_statistics": "REP7_ANALYSIS.json recomputed here from raw",
+    "retrospective_receipts": "receipts.jsonl (labeled retrospective)",
+    "contemporaneous_evidence": "submission/ preregistration locks (sha256 recorded), HARDWARE_EXECUTION_LOG.json"
+  },
+  "reproduced_stats": {
+    "baseline_data": {
+      "P_L": 0.297259521484375,
+      "wilson": [
+        0.2950511832178369,
+        0.2994773665984682
+      ],
+      "shots": 163840,
+      "pubs": 40
+    },
+    "baseline_echo": {
+      "echo_err": 0.05859375,
+      "wilson": [
+        0.04579082648625478,
+        0.07469610056967972
+      ],
+      "shots": 1024
+    },
+    "dd_data": {
+      "P_L": 0.361248779296875,
+      "wilson": [
+        0.35892607092657536,
+        0.36357799394906243
+      ],
+      "shots": 163840,
+      "pubs": 40
+    },
+    "dd_echo": {
+      "echo_err": 0.0634765625,
+      "wilson": [
+        0.05011335405999276,
+        0.08010269990903982
+      ],
+      "shots": 1024
+    }
+  },
+  "overall_pass": true
+}

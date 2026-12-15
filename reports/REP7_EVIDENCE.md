@@ -48,3 +48,46 @@ Not started this session (no new QPU submission permitted until gates pass). `ha
 
 ## Regression failures
 The two osiris-qec regression failures referenced previously were not reproduced here; the horus-side packaging failures (blackbox/adversarial) were fixed by `pip install --no-deps -e .` on merged main and now pass; remaining horus failure is the environmental S3 Windows-bridge test (lane 3).
+
+## ACT-09 — Independent evidence reconstruction — SUPPORTED (all PASS)
+`analysis/rep7_verify.py` (does not import the analysis code): commits 982d425/5d1e01b present;
+all four raw-artifact sha256 match the retrospective receipts; job-ID bindings verified;
+register mappings (`syn_r0`6b+`data`7b / `echo`2b) and shot counts (40×4096, 2×512) verified;
+reported P_L and ECHO rates reproduced bit-exact from frozen inputs → `reports/REP7_VERIFY.json` (overall PASS).
+P_L audit: current P_L is a per-pub majority-parity estimator over the terminal data register —
+a PROVISIONAL logical-error estimator, NOT full graph decoding (frozen graph not bound to these job IDs).
+
+## ACT-10 — Statistical robustness — HARDWARE_MEASURED
+`analysis/rep7_stats.py` → `reports/REP7_STATS.json`: strong between-pub heterogeneity
+(chi2≈19272, df=39, p≈0; pub-rate stdev 0.16/0.11). Cluster-robust 95% CIs: baseline [0.248, 0.346],
+dd [0.327, 0.396]; Welch t=2.09 (df≈69.7, p≈0.04); absolute +6.4 pp, relative +21.5%, Cohen's h=0.136 (small).
+ECHO rates 5.86% vs 6.35% (overlapping CIs), reported without drift inference.
+Conclusion survival: "DD suppresses logical error" = REFUTED under pooled AND grouped analyses.
+
+## ACT-11 — Detector graph recovery — PARTIAL / EXPLORATORY
+Original decoder = `DEMBpOsdDecoder` (stim DEM) + PyMatching in `osiris_qec/frontier/joint_qec.py`
+(decoder_and_harness_sha256 352888…, qpy_sha256 39faaa… in `osiris-cli-adv2/scripts/rep7_preregistration_lock*.json`,
+lock file sha256 2544e742…). The locks do NOT bind our four fez job IDs (kingston lock: hardware_submitted=false;
+fez lock references a different probe job) → any graph decode of these jobs is EXPLORATORY, not the preregistered graph.
+Decoder benchmarked on a deterministic seeded repetition-code fixture (tests/test_campaign_infra.py).
+
+## ACT-12 — Root-cause register
+`reports/REP7_ROOT_CAUSE.md`: 8 hypotheses with supporting/contradicting/missing evidence and
+discriminating experiments; none confirmed; ingestion errors partially excluded (verified), decoder
+assumption open (P_L is majority-parity, not graph decode).
+
+## ACT-13 — Campaign infrastructure repair — SUPPORTED (offline, 13/13 tests pass)
+`osiris_qec/campaign_infra.py`: frozen manifests (JCS+sha256, tamper-evident), detector-graph hashing,
+contemporaneous submission receipts (labeled, job-bound), ECHO pre+post bracketing enforcement
+(REP7's pre-only ordering correctly fails), execution-window verification, QPU budget hard cap,
+deterministic offline replay. Tests: `tests/test_campaign_infra.py`.
+
+## ACT-14 — Factorial preregistration — PREREGISTERED-DRAFT (offline, NOT submitted)
+`submission/REP8_FACTORIAL_PREREGISTRATION.md`: H1/H0, 2×2 factorial A–D, interleaved randomized arms,
+immutable chain, pre+post ECHO, calibration snapshots, sample-size/analysis/exclusion/stopping rules,
+budget cap. No submission performed.
+
+## ACT-15 — THOTH knowledge-transfer package — SUPPORTED
+`thoth/rep7_package/`: 5 lessons (adverse results, provenance, statistics, ingestion, decoder verification),
+deterministic synthetic fixtures (`fixtures/`), held-out qualification tasks (`tasks/`).
+No credentials; raw hardware artifacts remain in the 0600 evidence dir, referenced by hash only.
