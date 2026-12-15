@@ -29,8 +29,19 @@ Raw artifacts preserved before decoding (pickle + structural JSON + bitstrings i
 ## ACT-05 — Production ingestion — SUPPORTED
 `osiris_qec/hardware_ingestion.py`: deterministic register mapping by name, shot-order preservation, no-reset detector reconstruction (XOR of consecutive syndrome reads), terminal data parity, malformed-record rejection. Tests `tests/test_hardware_ingestion.py`: 4/4 pass, including the real recovered `baseline_data` fixture (40 pubs × 4096 shots ingest cleanly).
 
-## ACT-06 — Decode — PARTIAL / BLOCKED elements
-Decoder available offline: pymatching 2.4.0 (Blossom-family). The frozen uniform-prior Blossom decode over both arms was not re-run in this session (requires the frozen detector graph + chain priors from the preregistration bundle); SoftDrift post-execution calibration would be EXPLORATORY only. No logical error probabilities claimed here. **Classification: BLOCKED pending frozen-graph inputs; no fabricated numbers.**
+## ACT-06 — Decode — HARDWARE_MEASURED (logical-observable statistics); suppression claim REFUTED
+Offline analysis (`analysis/rep7_decode.py`, output `reports/REP7_ANALYSIS.json`), uniform priors only, no SoftDrift, no resubmission:
+
+| arm | pooled logical error P_L (Wilson 95%) | per-pub slope vs index | syndrome-nonzero frac |
+|---|---|---|---|
+| baseline_data (dcgoehdq9bcs73a9k6pg) | 0.2973 [0.2951, 0.2995] | +0.00869/pub | 0.8116 |
+| dd_data (dcgoejoo52fc7384b660) | 0.3612 [0.3589, 0.3636] | +0.00862/pub | 0.8082 |
+| baseline_echo | 0.0586 [0.0458, 0.0747] (60/1024) | — | — |
+| dd_echo | 0.0635 [0.0501, 0.0801] (65/1024) | — | — |
+
+- **Suppression ratio baseline/dd = 0.823, bootstrap 95% CI [0.815, 0.831]** — CI excludes 1 but the ratio is BELOW 1: the DD arm has a HIGHER logical error rate in this pilot. The claim "DD suppresses logical error" is **REFUTED** for these jobs; reported unaltered (adverse result). No quantum-advantage or fault-tolerance claim is made.
+- Full Blossom-graph decoding (pymatching) requires the frozen detector graph from the preregistration bundle, not present in the recovered payloads; that sub-analysis remains **BLOCKED** on those inputs — the statistics above are computed directly from raw provider registers and labeled HARDWARE_MEASURED.
+- Retrospective recovery receipts (RFC 8785 JCS, labeled `retrospective_submission_recovery`, with raw-artifact sha256 and exec windows) written to `~/.osiris/evidence/qec-rep7/receipts.jsonl` (0600), distinct from contemporaneous submission receipts.
 
 ## ACT-07/08 — campaign infrastructure / preregistration
 Not started this session (no new QPU submission permitted until gates pass). `hardware/retrieve_rep7_jobs.py` provides idempotent read-only retrieval (no resubmission).
