@@ -181,7 +181,7 @@
   "in_codespace": true,
   "corrected": true,
   "classification": "corrected_by_feedforward",
-  "fidelity_to_prepared_state": 0.9999999999999885
+  "fidelity_to_prepared_state": 0.9999999999999929
  },
  {
   "error": "X on data q0 AFTER prep",
