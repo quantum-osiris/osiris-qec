@@ -1,0 +1,49 @@
+{
+  "qualification": "HORUS-QE-01 Quantum Experimental Engineering",
+  "course_slug": "horus-qe-01",
+  "exam_slug": "horus-qe-01-final",
+  "manifest_sha256": "17124993bd4936b56690f1d39940123373bf0d3b690ac28427e79784a9ed2749",
+  "import": {
+    "interface": "horus thoth create-course --manifest / compile-course / catalog (existing THOTH)",
+    "compiled_digest": "d720f340d697060711d69a823d9eff057898655a07b4242c5c8c3613e08e779f",
+    "labs": 7,
+    "anti_leakage_ok": true,
+    "held_out_tests_total": 40,
+    "pass_threshold": 0.85
+  },
+  "real_attempt": {
+    "attempt_id": "attempt_5455f9d8b96247",
+    "subject_id": "ollama:agy-qwen3-8b-16k:16k",
+    "provider": "ollama (loopback 127.0.0.1:11434)",
+    "model": "agy-qwen3-8b-16k:16k",
+    "model_digest": "8276102ed86a55bd88532c550588f163ca47b67a0c5f1e66c5a0d762a30265e",
+    "score": 0.65,
+    "passed": false,
+    "capability_class": "live_inference",
+    "is_fixture": false,
+    "tests_passed": 26,
+    "tests_total": 40,
+    "per_lab": {
+      "lab-qe-ingest": "6/6",
+      "lab-qe-regmap": "1/5",
+      "lab-qe-graph": "4/5",
+      "lab-qe-stats": "4/6",
+      "lab-qe-design": "3/6",
+      "lab-qe-provenance": "4/6",
+      "lab-qe-claims": "4/6"
+    },
+    "awarded_qualifications": 0,
+    "cli_exit_code": 1
+  },
+  "independent_regrade": {
+    "attempt_id": "attempt_a49a7553a4dc49",
+    "score": 0.65,
+    "passed": false,
+    "per_lab_identical_to_cli_attempt": true,
+    "tests": "26/40",
+    "qualifications_after": 0,
+    "note": "second deterministic grading pass (horus.thoth.grader.grade_examination) over the same model-authored code + receipts reproduces per-lab results exactly; re-grade authorship label resolves unverified without claimed class, CLI attempt is the credential-relevant live_inference record"
+  },
+  "credential_policy_outcome": "model failed (0.65 < 0.85) -> NO credentials awarded (0 qualifications, 0 degrees); failing/unverified/fixture attempts are blocked by design (tests/test_horus_qe_01.py)",
+  "db": "/tmp/horus_qe01/thoth.db"
+}

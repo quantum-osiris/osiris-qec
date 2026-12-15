@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 # OSIRIS-QEC-REP7 ACT-10 — statistical robustness.
-# Per-pub error probabilities, between-pub variance, grouped (cluster) analysis,
-# effect sizes, ECHO read without drift inference, conclusion survival.
+# Per-pub error probabilities (majority-parity error estimator), between-pub variance,
+# grouped (cluster) analysis, effect sizes, ECHO read without drift inference, conclusion
+# survival. The REP7 outcome is a hardware-measured adverse result (root cause undetermined);
+# full graph decoding blocked on these job IDs. Output REP7_STATS.json is the preserved
+# original analysis artifact — do not regenerate or alter its numbers.
 import json
 import math
 import pathlib

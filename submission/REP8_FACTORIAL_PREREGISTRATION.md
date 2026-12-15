@@ -12,7 +12,7 @@ chain selection, budget.
 ## Design
 Factorial 2×2: {baseline, staggered XY4} × {uniform Blossom, SoftDrift Blossom} (A/B/C/D per ACT-08).
 - Independent variable: DD sequence placement (present/absent, identical total duration via identity padding).
-- Dependent variable: logical error probability P_L from frozen graph decode (not majority parity).
+- Dependent variable: logical error probability P_L from frozen graph decode (REP7's P_L was only a majority-parity error estimator; full graph decoding was blocked on the REP7 job IDs).
 - Controls: same 13Q chain (immutable selection, digest-bound), interleaved randomized arm order,
   pre AND post ECHO sentinels bracketing each data block, calibration snapshot per block,
   fixed shot count per pub, per-pub logical-state labels recorded.
@@ -27,5 +27,7 @@ Factorial 2×2: {baseline, staggered XY4} × {uniform Blossom, SoftDrift Blossom
   decode, retrospective recovery receipts labeled separately, REP7_VERIFY-style reproduction.
 
 ## Non-goals
-No claim of quantum advantage/fault tolerance from REP7 (adverse result preserved). REP7 Job 1 is
-NOT redefined as confirmatory evidence.
+No claim of quantum advantage/fault tolerance from REP7. REP7 is a hardware-measured adverse
+result (DD arm worse than baseline; suppression claim REFUTED), preserved unaltered, with full
+graph decoding blocked on the recovered job IDs and root cause undetermined. REP7 Job 1 is NOT
+redefined as confirmatory evidence.

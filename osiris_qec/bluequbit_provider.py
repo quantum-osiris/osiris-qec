@@ -220,6 +220,7 @@ def _validate_governed_options(
         "pauli_path_truncation_threshold",
         "pauli_path_circuit_transpilation_level",
         "pauli_path_weight_cutoff",
+        "campaign_required",  # campaign_infra submission gate marker (governance flag, not a BQ option)
     }
     unknown = set(opts) - allowed_keys
     if unknown:
@@ -304,6 +305,7 @@ class GovernedBlueQubitAdapter:
         tags: Optional[Dict[str, Any]] = None,
         approval_grant_id: Optional[str] = None,
         max_cost_usd: Optional[float] = None,
+        campaign: Any = None,
     ) -> Tuple[Any, BlueQubitExecutionReceipt]:
         import bluequbit
         import bluequbit.job_metadata_constants as bq_const
@@ -355,6 +357,21 @@ class GovernedBlueQubitAdapter:
                 },
             )
 
+        # Campaign gate (non-bypassable): when a campaign context is provided, or options demand it,
+        # the campaign_infra submission gate must authorize BEFORE client.run — frozen manifest
+        # verification, detector graph binding, calibration snapshot, ECHO bracketing, QPU budget
+        # charge, and a contemporaneous receipt are all enforced fail-closed.
+        campaign_auth = None
+        if campaign is not None or (options or {}).get("campaign_required"):
+            from osiris_qec.campaign_infra import authorize_submission, record_submitted_job
+
+            if campaign is None:
+                raise BlueQubitGovernanceError(
+                    "[CAMPAIGN_GATE_REQUIRED] options.campaign_required=true but no "
+                    "CampaignSubmissionRequest provided; submission refused"
+                )
+            campaign_auth = authorize_submission(campaign)
+
         job_res = client.run(
             qc,
             device=dev,
@@ -364,6 +381,16 @@ class GovernedBlueQubitAdapter:
             options=options,
             tags=tags,
         )
+
+        # Contemporaneous provenance bound to the real provider job id (chains to PENDING receipt)
+        if campaign_auth is not None and campaign is not None:
+            from osiris_qec.campaign_infra import record_submitted_job
+
+            record_submitted_job(
+                campaign.receipts_path,
+                campaign_auth,
+                job_id=str(getattr(job_res, "job_id", "UNKNOWN")),
+            )
 
         run_status = str(getattr(job_res, "run_status", "COMPLETED") or "COMPLETED").upper()
         if run_status in bq_const.JOB_RESULTS_READY_STATES:

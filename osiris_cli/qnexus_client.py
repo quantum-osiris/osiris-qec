@@ -20,6 +20,12 @@ from pytket import Circuit
 
 from hardware.quantinuum_h2 import local_h2_compile
 from osiris_cli.ledger import compute_wilson_lower_bound
+from osiris_qec.campaign_infra import (
+    CampaignSubmissionRequest,
+    SubmissionAuthorization,
+    authorize_submission,
+    record_submitted_job,
+)
 from wen_plaquette_pass import (
     FROZEN_H2_ISA_SHA256,
     FROZEN_PRECOMPILE_SHA256,
@@ -324,6 +330,7 @@ def execute_h2_qnexus(
     qnx_module: Any = None,
     max_retries: int = 3,
     sleep_fn: Callable[[float], None] = time.sleep,
+    campaign: "CampaignSubmissionRequest | None" = None,
 ) -> dict[str, Any]:
     """
     Two-phase provenance-locked Quantinuum Nexus execution:
@@ -331,9 +338,25 @@ def execute_h2_qnexus(
       2. Authenticate, upload ISA circuit, lock-compile with `optimisation_level=0`,
          verify compiled ISA SHA-256 == `02d5cb72...` BEFORE execution, then submit
          and retrieve results with bounded exponential backoff retries.
+
+    Campaign gate (non-bypassable): if `campaign` is provided, or the manifest declares
+    `"campaign"` truthy, the campaign_infra submission gate MUST authorize before
+    `start_execute_job` — frozen manifest verification, detector graph binding,
+    calibration snapshot, ECHO bracketing plan, QPU budget charge, and a contemporaneous
+    receipt are all enforced fail-closed. A campaign manifest without a
+    CampaignSubmissionRequest is refused.
     """
     verify_manifest_lock(manifest, require_v1_1_locks=True)
     verify_hash(hash_tket_circuit(isa_circuit), manifest["isa_sha256"], "Pre-upload H2-1 ISA")
+
+    campaign_auth: "SubmissionAuthorization | None" = None
+    if campaign is not None or manifest.get("campaign"):
+        if campaign is None:
+            raise ManifestError(
+                "manifest declares a campaign but no CampaignSubmissionRequest was provided; "
+                "submission refused (campaign gate is non-bypassable)"
+            )
+        campaign_auth = authorize_submission(campaign)  # raises before any submit call on any gate failure
 
     qnx = qnx_module
     if qnx is None:
@@ -403,6 +426,14 @@ def execute_h2_qnexus(
         max_retries=max_retries,
         sleep_fn=sleep_fn,
     )
+
+    # Contemporaneous provenance bound to the real provider job id (chains to PENDING receipt)
+    if campaign_auth is not None and campaign is not None:
+        record_submitted_job(
+            campaign.receipts_path,
+            campaign_auth,
+            job_id=str(getattr(job_ref, "id", job_ref)),
+        )
 
     with_qnexus_retries(
         "jobs.wait_for",

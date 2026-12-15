@@ -1,0 +1,215 @@
+{
+  "schema": "osiris.rep7.stats_audit.v1",
+  "independence": "does not import rep7_stats/rep7_decode; recomputed from frozen raw decoded inputs; scipy cross-checks",
+  "repo_head": "99afa6ed1c5becbefcddf5eee6f36567627483ea",
+  "inputs": {
+    "baseline_data": {
+      "path": "/home/osiris/.osiris/evidence/qec-rep7/raw/baseline_data__dcgoehdq9bcs73a9k6pg__decoded.json",
+      "sha256": "42c812901354a54db6a50abab48e6e22cb6cc13bdb920d2ba5e0c0636033dd51",
+      "job_id": "dcgoehdq9bcs73a9k6pg"
+    },
+    "baseline_echo": {
+      "path": "/home/osiris/.osiris/evidence/qec-rep7/raw/baseline_echo__dcgoeh2sm80s73dsho3g__decoded.json",
+      "sha256": "da935208510ee2c1ca3e02034e8da79387e302cdcbcf462297877163ed22d942",
+      "job_id": "dcgoeh2sm80s73dsho3g"
+    },
+    "dd_data": {
+      "path": "/home/osiris/.osiris/evidence/qec-rep7/raw/dd_data__dcgoejoo52fc7384b660__decoded.json",
+      "sha256": "2f4f01e30bbd54515942bfc3847cbe5d681d723b0841b836a04af623dc1acd45",
+      "job_id": "dcgoejoo52fc7384b660"
+    },
+    "dd_echo": {
+      "path": "/home/osiris/.osiris/evidence/qec-rep7/raw/dd_echo__dcgoejtq9bcs73a9k6tg__decoded.json",
+      "sha256": "3d2eebf2ba3192949ffd18904b3d686651ebeeb50cc90b78e6766cd2fd1fb0ed",
+      "job_id": "dcgoejtq9bcs73a9k6tg"
+    },
+    "receipts": {
+      "path": "/home/osiris/.osiris/evidence/qec-rep7/receipts.jsonl",
+      "sha256": "0bce68f9b954721bef2e49ab8f97b9023e8c8f35ee818fd92a3605e11037a81c"
+    }
+  },
+  "estimator": "majority-parity error estimator",
+  "outcome_class": "hardware-measured adverse result (preserved unaltered in REP7_ANALYSIS.json)",
+  "full_graph_decoding": "blocked on these job IDs",
+  "root_cause": "undetermined",
+  "arms": {
+    "baseline_data": {
+      "num_pubs": 40,
+      "total_shots": 163840,
+      "total_errors": 48703,
+      "pooled_P_L": 0.297259521484375,
+      "pooled_wilson95": [
+        0.2950511832178369,
+        0.2994773665984682
+      ],
+      "between_pub_variance": 0.025202423754410865,
+      "pub_rate_stdev": 0.15875271258914245,
+      "chi2_homogeneity": {
+        "chi2": 19272.41416728994,
+        "df": 39,
+        "p_scipy": 0.0,
+        "scipy_crosscheck": {
+          "chi2": 13543.505554072643,
+          "p": 0.0
+        }
+      },
+      "cluster_mean": 0.297259521484375,
+      "cluster_se": 0.025101007825588828,
+      "cluster95_normal_1p96": [
+        0.24806154614622092,
+        0.34645749682252913
+      ],
+      "cluster95_t_df39": [
+        0.2464879408717848,
+        0.3480311020969652
+      ],
+      "per_pub_slope_vs_index": 0.008692436862394464
+    },
+    "dd_data": {
+      "num_pubs": 40,
+      "total_shots": 163840,
+      "total_errors": 59187,
+      "pooled_P_L": 0.361248779296875,
+      "pooled_wilson95": [
+        0.35892607092657536,
+        0.36357799394906243
+      ],
+      "between_pub_variance": 0.012258515564294963,
+      "pub_rate_stdev": 0.11071818082092463,
+      "chi2_homogeneity": {
+        "chi2": 8486.415796628282,
+        "df": 39,
+        "p_scipy": 0.0,
+        "scipy_crosscheck": {
+          "chi2": 5420.708449490598,
+          "p": 0.0
+        }
+      },
+      "cluster_mean": 0.361248779296875,
+      "cluster_se": 0.017506081489224654,
+      "cluster95_normal_1p96": [
+        0.3269368595779947,
+        0.3955606990157553
+      ],
+      "cluster95_t_df39": [
+        0.32583938722319666,
+        0.3966581713705533
+      ],
+      "per_pub_slope_vs_index": 0.008616996035119605
+    }
+  },
+  "echo_no_drift_inference": {
+    "baseline_echo": {
+      "shots": 1024,
+      "errors": 60,
+      "rate": 0.05859375,
+      "wilson95": [
+        0.04579082648625478,
+        0.07469610056967972
+      ]
+    },
+    "dd_echo": {
+      "shots": 1024,
+      "errors": 65,
+      "rate": 0.0634765625,
+      "wilson95": [
+        0.05011335405999276,
+        0.08010269990903982
+      ]
+    }
+  },
+  "effect": {
+    "abs_diff_dd_minus_baseline": 0.06398925781249998,
+    "rel_diff": 0.2152639467794591,
+    "cohens_h": 0.13631145181662685,
+    "welch_t": 2.0909696885356497,
+    "welch_df": 69.68071298573146,
+    "welch_p_scipy": 0.04017912115535949,
+    "scipy_crosscheck": {
+      "t": 2.0909696885356497,
+      "p": 0.04017912115535949
+    }
+  },
+  "suppression_ratio_bootstrap95_seed7": [
+    0.8149000890711392,
+    0.831142653883939
+  ],
+  "heterogeneity_vs_temporal_confounding": {
+    "pub_level_heterogeneity": {
+      "definition": "variation of per-pub majority-parity error rates WITHIN each arm",
+      "baseline": {
+        "chi2": 19272.41416728994,
+        "df": 39,
+        "p": 0.0,
+        "pub_rate_stdev": 0.15875271258914245
+      },
+      "dd": {
+        "chi2": 8486.415796628282,
+        "df": 39,
+        "p": 0.0,
+        "pub_rate_stdev": 0.11071818082092463
+      },
+      "interpretation": "strong within-arm heterogeneity (chi2 p ~ 0): pooled binomial CIs understate uncertainty; pub-clustered (grouped) analysis is required \u2014 as done in REP7_STATS.json"
+    },
+    "temporal_confounding": {
+      "definition": "arm is perfectly aliased with absolute execution window: baseline_data ran 18:30:35-18:31:20 UTC, dd_data 18:31:22-18:32:07 UTC \u2014 sequential, NOT interleaved",
+      "within_arm_slope_vs_pub_index": {
+        "baseline": 0.008692436862394464,
+        "dd": 0.008616996035119605,
+        "slopes_similar": true
+      },
+      "gap_between_arms_seconds": 2.0,
+      "detrended_level_difference_dd_minus_baseline": 0.06398925781249998,
+      "echo_bracketing": "ECHO sentinels ran BEFORE their data arms only (pre-only; no post-data ECHO) -> no bracketing readout check around either arm",
+      "interpretation": "within-arm time trend (pub index) is similar in both arms, so the +6.4 pp level difference is not explained by the within-window trend; BUT because arms are sequential in absolute time with no interleaving and no post-data ECHO, an absolute-time/calibration confound CANNOT be excluded \u2014 root cause undetermined. This is exactly the PUB-level heterogeneity vs temporal confounding distinction: heterogeneity is within-arm pub variance; confounding is arm x time-window aliasing."
+    }
+  },
+  "cross_checks_against_preserved_originals": [
+    {
+      "name": "pooled_P_L_baseline_matches_original",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pooled_P_L_dd_matches_original",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "cluster_CI_baseline_matches_original",
+      "passed": true,
+      "detail": "orig=[0.24806154614622092, 0.34645749682252913] audit=[0.24806154614622092, 0.34645749682252913]"
+    },
+    {
+      "name": "cluster_CI_dd_matches_original",
+      "passed": true,
+      "detail": "orig=[0.3269368595779947, 0.3955606990157553] audit=[0.3269368595779947, 0.3955606990157553]"
+    },
+    {
+      "name": "welch_t_matches_original",
+      "passed": true,
+      "detail": "orig=2.0909696885356497 audit=2.0909696885356497 scipy=2.0909696885356497"
+    },
+    {
+      "name": "cohens_h_matches_original",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "chi2_baseline_matches_original",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "bootstrap_ratio_matches_original",
+      "passed": true,
+      "detail": "orig boot=[0.8149000890711392, 0.831142653883939] audit=[0.8149000890711392, 0.831142653883939]"
+    },
+    {
+      "name": "adverse_direction",
+      "passed": true,
+      "detail": "hardware-measured adverse result: DD worse; suppression ratio CI below 1 -> REFUTED"
+    }
+  ],
+  "overall_pass": true
+}

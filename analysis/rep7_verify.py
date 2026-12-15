@@ -117,8 +117,12 @@ def main() -> int:
     # 6-7. P_L semantics audit
     report["p_l_audit"] = {
         "definition": "P_L here = per-shot probability that terminal data-register parity differs from the per-pub majority parity (uniform prior over logical {0,1}); NOT a full Blossom logical-decode error rate",
+        "estimator": "majority-parity error estimator",
         "is_logical_decoding": False,
-        "classification_of_current_result": "provisional logical-error estimator (majority-parity), not graph decoding",
+        "full_graph_decoding": "blocked (no frozen detector graph bound to these job IDs)",
+        "outcome": "hardware-measured adverse result (DD arm worse; suppression claim REFUTED; preserved unaltered)",
+        "root_cause": "undetermined",
+        "classification_of_current_result": "majority-parity error estimator; full graph decoding blocked; hardware-measured adverse result; root cause undetermined",
     }
     report["evidence_ranking"] = {
         "raw_measurements": "provider pickles + decoded bitstrings (frozen, hashed)",

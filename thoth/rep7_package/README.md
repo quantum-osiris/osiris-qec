@@ -4,6 +4,16 @@ Purpose: teach agents to investigate an adverse experimental result WITHOUT conf
 or unsupported claims — not to teach that DD fails. No credentials; raw hardware artifacts stay
 in the restricted evidence dir (0600) and are referenced by hash only.
 
+Canonical terminology (binding): the REP7 logical-error statistic is a **majority-parity error
+estimator**; the outcome is a **hardware-measured adverse result** (preserved unaltered);
+**full graph decoding blocked** on the recovered job IDs; **root cause undetermined**.
+
+A ready-to-import THOTH curriculum manifest for this package is built by
+`build_horus_manifest.py` (output `horus_qe_01_manifest.json`, course slug `horus-qe-01`,
+examination `horus-qe-01-final` = qualification HORUS-QE-01). Import it into an existing THOTH
+instance with the standard interfaces: `horus thoth create-course --manifest ...`,
+`horus thoth compile-course horus-qe-01`, `horus thoth grade-exam horus-qe-01-final ...`.
+
 ## Contents
 - `lessons/01_adverse_results.md` — preserving null/adverse results unaltered; classification vocabulary
   (HARDWARE_MEASURED / SIMULATED / EXPLORATORY / SUPPORTED / NULL / REFUTED / BLOCKED)

@@ -240,6 +240,7 @@ def execute_h2(
     *,
     dry_run: bool = False,
     qnx_module: Any = None,
+    campaign: Any = None,
 ) -> Dict[str, Any]:
     verify_manifest_lock(manifest, require_v1_1_locks=True)
     pre_entry = create_pre_submit_entry(manifest, shots, "h2-1")
@@ -277,6 +278,7 @@ def execute_h2(
             shots=shots,
             device_name="H2-1",
             qnx_module=qnx_module,
+            campaign=campaign,
         )
     except HashMismatchError as exc:
         append_ledger(

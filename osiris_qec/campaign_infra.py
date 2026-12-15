@@ -166,6 +166,144 @@ class QpuBudget:
         self.jobs.append(job_id)
 
 
+# --- campaign submission gate (fail-closed; wired into the QPU submission pathway) ---
+
+class CalibrationError(ValueError):
+    pass
+
+
+@dataclass
+class CalibrationSnapshot:
+    """Backend calibration snapshot captured at a known UTC time (required before submit)."""
+
+    backend: str
+    captured_utc: str  # ISO 8601, e.g. '2026-12-15T18:29:00+00:00'
+    max_age_seconds: float = 3600.0
+
+    def age_seconds(self, now: "datetime | None" = None) -> float:
+        from datetime import datetime, timezone
+
+        then = datetime.fromisoformat(self.captured_utc)
+        if then.tzinfo is None:
+            then = then.replace(tzinfo=timezone.utc)
+        ref = now or datetime.now(timezone.utc)
+        return (ref - then).total_seconds()
+
+
+@dataclass
+class CampaignSubmissionRequest:
+    """Everything the gate needs to authorize ONE campaign arm submission. Fail-closed:
+    any missing/invalid field raises before any provider submit call is made."""
+
+    arm: str
+    backend: str
+    frozen_manifest: dict[str, Any]          # output of freeze_manifest(); must bind detector_graph_sha256
+    detector_graph_dem: str                  # stim DEM text of the preregistered detector graph
+    calibration: CalibrationSnapshot         # fresh calibration snapshot for `backend`
+    budget: QpuBudget                        # hard QPU-seconds cap
+    shots: int
+    est_qpu_seconds: float
+    echo_windows: dict[str, tuple[str, str]]  # PLANNED windows; must include ECHO pre AND post around the data arm
+    receipts_path: Path                      # contemporaneous receipt ledger (append-only JSONL)
+
+
+@dataclass(frozen=True)
+class SubmissionAuthorization:
+    arm: str
+    backend: str
+    manifest_sha256: str
+    detector_graph_sha256: str
+    calibration_captured_utc: str
+    shots: int
+    est_qpu_seconds: float
+    budget_used_seconds_after: float
+    authorization_receipt_sha256: str
+
+
+def authorize_submission(req: CampaignSubmissionRequest, *, now=None) -> SubmissionAuthorization:
+    """Fail-closed campaign gate. Runs BEFORE any provider submit call and enforces, in order:
+    1. frozen manifest verification (self-consistent JCS+sha256),
+    2. detector graph binding (manifest-bound detector_graph_sha256 must equal hash of provided DEM),
+    3. calibration requirements (snapshot present, backend-matched, fresh within max_age_seconds),
+    4. ECHO bracketing requirements (planned pre AND post ECHO windows around the data arm),
+    5. budget enforcement (hard QPU-seconds cap charged before submit),
+    6. contemporaneous provenance (receipt appended at authorization time, pre-submit).
+    """
+    if not isinstance(req.frozen_manifest, dict):
+        raise ManifestError("frozen_manifest missing")
+    manifest_sha = verify_manifest(req.frozen_manifest)
+
+    bound_graph = req.frozen_manifest.get("detector_graph_sha256")
+    if not isinstance(bound_graph, str) or len(bound_graph) != 64:
+        raise ManifestError("frozen manifest does not bind detector_graph_sha256; refusing submission")
+    graph_sha = hash_detector_graph(req.detector_graph_dem)
+    if bound_graph != graph_sha:
+        raise ManifestError(
+            "detector graph binding failed: hash(dem) != manifest detector_graph_sha256"
+        )
+
+    cal = req.calibration
+    if not isinstance(cal, CalibrationSnapshot):
+        raise CalibrationError("calibration snapshot missing")
+    if cal.backend != req.backend:
+        raise CalibrationError(f"calibration backend {cal.backend!r} != submission backend {req.backend!r}")
+    age = cal.age_seconds(now)
+    if age < -300.0 or age > cal.max_age_seconds:
+        raise CalibrationError(
+            f"calibration snapshot stale or from the future: age={age:.1f}s > max={cal.max_age_seconds}s"
+        )
+
+    if not (isinstance(req.shots, int) and req.shots > 0):
+        raise ManifestError("shots must be a positive integer")
+    if not (isinstance(req.est_qpu_seconds, (int, float)) and req.est_qpu_seconds >= 0):
+        raise ManifestError("est_qpu_seconds must be >= 0")
+
+    require_echo_bracketing(req.echo_windows, req.arm)
+
+    req.budget.charge(f"{req.arm}:authorized", float(req.est_qpu_seconds))
+
+    if req.receipts_path is None:
+        raise ManifestError("receipts_path required for contemporaneous provenance; refusing submission")
+    receipt = write_submission_receipt(
+        req.receipts_path,
+        arm=req.arm,
+        job_id="PENDING",
+        backend=req.backend,
+        manifest_sha256=manifest_sha,
+        graph_sha256=graph_sha,
+        shots=int(req.shots),
+        est_qpu_seconds=float(req.est_qpu_seconds),
+    )
+    return SubmissionAuthorization(
+        arm=req.arm,
+        backend=req.backend,
+        manifest_sha256=manifest_sha,
+        detector_graph_sha256=graph_sha,
+        calibration_captured_utc=cal.captured_utc,
+        shots=int(req.shots),
+        est_qpu_seconds=float(req.est_qpu_seconds),
+        budget_used_seconds_after=req.budget.used_seconds,
+        authorization_receipt_sha256=receipt["receipt_sha256"],
+    )
+
+
+def record_submitted_job(
+    receipts_path: Path, auth: SubmissionAuthorization, *, job_id: str
+) -> dict[str, Any]:
+    """Append the contemporaneous receipt bound to the real provider job id after submit.
+    Chains to the PENDING authorization receipt in the same append-only ledger."""
+    return write_submission_receipt(
+        receipts_path,
+        arm=auth.arm,
+        job_id=job_id,
+        backend=auth.backend,
+        manifest_sha256=auth.manifest_sha256,
+        graph_sha256=auth.detector_graph_sha256,
+        shots=auth.shots,
+        est_qpu_seconds=auth.est_qpu_seconds,
+    )
+
+
 # --- offline replay ---
 
 def replay_offline(decoded_path: Path, expected_registers: dict[str, int]) -> dict[str, Any]:

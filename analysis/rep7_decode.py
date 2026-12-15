@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 # OSIRIS-QEC-REP7 ACT-06 — offline decode/analysis of the four recovered IBM jobs.
-# Uniform-prior Blossom-family decoding (pymatching) where a detector graph is available;
-# logical-observable statistics computed directly from raw measurement registers.
-# No SoftDrift priors applied. No new submissions. Classifications printed explicitly.
+# Canonical terminology: P_L below is a MAJORITY-PARITY ERROR ESTIMATOR computed directly from
+# raw measurement registers (NOT a graph-decoded logical error rate — full graph decoding is
+# blocked: no frozen detector graph is bound to these job IDs). The outcome is a
+# HARDWARE-MEASURED ADVERSE RESULT (DD arm worse; suppression claim REFUTED; preserved unaltered;
+# root cause undetermined). Uniform-prior Blossom-family decoding (pymatching) only where a
+# detector graph is available. No SoftDrift priors applied. No new submissions.
 import json
 import math
 import pathlib
@@ -46,7 +49,7 @@ def analyze_data_arm(label: str, jid: str) -> dict:
         syn_bits = pub["syn_r0"]["bitstrings"]
         n = len(data_bits)
         parities = [parity(b) for b in data_bits]
-        # inferred logical = majority parity (uniform prior over {0,1})
+        # inferred logical = majority parity (uniform prior over {0,1}) -> majority-parity error estimator
         logical = 1 if sum(parities) * 2 > n else 0
         errs = sum(1 for p in parities if p != logical)
         lo, hi = wilson_ci(errs, n)

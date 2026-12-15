@@ -2,6 +2,12 @@
 
 Qualified interpreter: `/home/osiris/.venvs/osiris/bin/python` (qiskit-ibm-runtime 0.52.1, pymatching 2.4.0, numpy 2.5.5). No jobs resubmitted; retrieval read-only.
 
+## Canonical terminology (binding for all REP7 documentation)
+- The reported logical-error statistic P_L is a **majority-parity error estimator** (per-pub majority parity of the terminal data register, uniform prior over logical {0,1}) — not a graph-decoded logical error rate.
+- The REP7 outcome is a **hardware-measured adverse result**: the DD arm measured HIGHER logical error than baseline; the suppression claim is REFUTED and the result is preserved unaltered.
+- **Full graph decoding blocked**: no frozen detector graph is bound to the four recovered job IDs, so pymatching/Blossom graph decoding of these jobs is not possible on the recovered inputs; any graph decode would be EXPLORATORY only.
+- **Root cause undetermined**: no root-cause hypothesis is confirmed (see `REP7_ROOT_CAUSE.md`); all eight hypotheses remain OPEN or PARTIALLY EXCLUDED.
+
 ## ACT-01 — Credential containment
 - Token value scan (value never printed) across `quantum-osiris/`, `~/.osiris`, `/tmp`: **exactly one location** — `quantum-osiris/.env.local`, mode `0600`, gitignored (verified `git check-ignore`; never in git history).
 - No copies in logs, workspaces, or dev-logs. Nothing to scrub; provenance preserved.
@@ -29,7 +35,7 @@ Raw artifacts preserved before decoding (pickle + structural JSON + bitstrings i
 ## ACT-05 — Production ingestion — SUPPORTED
 `osiris_qec/hardware_ingestion.py`: deterministic register mapping by name, shot-order preservation, no-reset detector reconstruction (XOR of consecutive syndrome reads), terminal data parity, malformed-record rejection. Tests `tests/test_hardware_ingestion.py`: 4/4 pass, including the real recovered `baseline_data` fixture (40 pubs × 4096 shots ingest cleanly).
 
-## ACT-06 — Decode — HARDWARE_MEASURED (logical-observable statistics); suppression claim REFUTED
+## ACT-06 — Decode — hardware-measured adverse result (majority-parity error estimator statistics); suppression claim REFUTED
 Offline analysis (`analysis/rep7_decode.py`, output `reports/REP7_ANALYSIS.json`), uniform priors only, no SoftDrift, no resubmission:
 
 | arm | pooled logical error P_L (Wilson 95%) | per-pub slope vs index | syndrome-nonzero frac |
@@ -39,8 +45,8 @@ Offline analysis (`analysis/rep7_decode.py`, output `reports/REP7_ANALYSIS.json`
 | baseline_echo | 0.0586 [0.0458, 0.0747] (60/1024) | — | — |
 | dd_echo | 0.0635 [0.0501, 0.0801] (65/1024) | — | — |
 
-- **Suppression ratio baseline/dd = 0.823, bootstrap 95% CI [0.815, 0.831]** — CI excludes 1 but the ratio is BELOW 1: the DD arm has a HIGHER logical error rate in this pilot. The claim "DD suppresses logical error" is **REFUTED** for these jobs; reported unaltered (adverse result). No quantum-advantage or fault-tolerance claim is made.
-- Full Blossom-graph decoding (pymatching) requires the frozen detector graph from the preregistration bundle, not present in the recovered payloads; that sub-analysis remains **BLOCKED** on those inputs — the statistics above are computed directly from raw provider registers and labeled HARDWARE_MEASURED.
+- **Suppression ratio baseline/dd = 0.823, bootstrap 95% CI [0.815, 0.831]** — CI excludes 1 but the ratio is BELOW 1: the DD arm has a HIGHER logical error rate in this pilot. The claim "DD suppresses logical error" is **REFUTED** for these jobs; reported unaltered as a hardware-measured adverse result. No quantum-advantage or fault-tolerance claim is made.
+- **Full graph decoding blocked**: Blossom-graph decoding (pymatching) requires the frozen detector graph from the preregistration bundle, which is not bound to the four recovered job IDs; that sub-analysis is blocked on these inputs — the statistics above are computed directly from raw provider registers by the majority-parity error estimator and labeled HARDWARE_MEASURED.
 - Retrospective recovery receipts (RFC 8785 JCS, labeled `retrospective_submission_recovery`, with raw-artifact sha256 and exec windows) written to `~/.osiris/evidence/qec-rep7/receipts.jsonl` (0600), distinct from contemporaneous submission receipts.
 
 ## ACT-07/08 — campaign infrastructure / preregistration
@@ -54,8 +60,8 @@ The two osiris-qec regression failures referenced previously were not reproduced
 all four raw-artifact sha256 match the retrospective receipts; job-ID bindings verified;
 register mappings (`syn_r0`6b+`data`7b / `echo`2b) and shot counts (40×4096, 2×512) verified;
 reported P_L and ECHO rates reproduced bit-exact from frozen inputs → `reports/REP7_VERIFY.json` (overall PASS).
-P_L audit: current P_L is a per-pub majority-parity estimator over the terminal data register —
-a PROVISIONAL logical-error estimator, NOT full graph decoding (frozen graph not bound to these job IDs).
+P_L audit: current P_L is a **majority-parity error estimator** over the terminal data register —
+a provisional logical-error estimator, NOT full graph decoding (full graph decoding blocked: frozen graph not bound to these job IDs).
 
 ## ACT-10 — Statistical robustness — HARDWARE_MEASURED
 `analysis/rep7_stats.py` → `reports/REP7_STATS.json`: strong between-pub heterogeneity
@@ -71,10 +77,11 @@ lock file sha256 2544e742…). The locks do NOT bind our four fez job IDs (kings
 fez lock references a different probe job) → any graph decode of these jobs is EXPLORATORY, not the preregistered graph.
 Decoder benchmarked on a deterministic seeded repetition-code fixture (tests/test_campaign_infra.py).
 
-## ACT-12 — Root-cause register
+## ACT-12 — Root-cause register — root cause undetermined
 `reports/REP7_ROOT_CAUSE.md`: 8 hypotheses with supporting/contradicting/missing evidence and
-discriminating experiments; none confirmed; ingestion errors partially excluded (verified), decoder
-assumption open (P_L is majority-parity, not graph decode).
+discriminating experiments; **root cause undetermined** (none confirmed); ingestion errors partially
+excluded (verified), decoder assumption open (P_L is a majority-parity error estimator; full graph
+decoding blocked on these job IDs).
 
 ## ACT-13 — Campaign infrastructure repair — SUPPORTED (offline, 13/13 tests pass)
 `osiris_qec/campaign_infra.py`: frozen manifests (JCS+sha256, tamper-evident), detector-graph hashing,
