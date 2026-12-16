@@ -24,3 +24,33 @@ between arms. ECHO preceded but did not bracket data (chunk_timing).
 
 No hypothesis is confirmed — root cause undetermined. The original negative result (hardware-measured
 adverse result: DD arm worse than baseline) is preserved unaltered in REP7_ANALYSIS.json.
+
+## Addendum (ACT-10 paired analysis, deterministic seed 20260213) — reports/REP7_PAIRED.json, analysis/rep7_paired.py
+
+**PUB structure (measured, HARDWARE_MEASURED):** pub_index = init_codeword_idx + 8*round_idx
+(8 prepared 7-bit bitstrings x 5 round depths R in {1,3,5,7,9}); the modal data bitstring is
+identical across arms for every one of the 40 pub indices, so the arms are genuinely paired by
+configuration. The chi2 ~ 19272 (df=39) between-PUB heterogeneity is therefore *structured*, not
+noise: baseline mean P_L rises monotonically with round depth (R=1: 0.135, R=3: 0.241,
+R=5: 0.333, R=7: 0.384, R=9: 0.393).
+
+**Paired result:** mean per-PUB delta (dd - baseline) = +0.0640, paired t = 3.82 (df=39),
+paired bootstrap 95% CI [+0.0340, +0.0982] (20000 resamples), sign-flip randomization two-sided
+p = 0.00005 (27 positive / 13 negative). The adverse DD effect survives pairing — it is stronger,
+not weaker, than the unpaired Welch result (p ~ 0.04). Conclusion unchanged: **REFUTED**.
+
+**New sharpened observation:** the DD penalty is concentrated on the *cleanest* cells. The five
+|0000000>-prepared pubs (indices 0, 8, 16, 24, 32) sit at P_L ~ 0.030-0.038 in baseline at every
+round depth, but rise monotonically under DD to 0.129 / 0.279 / 0.347 / 0.406 / 0.432
+(deltas +0.09 to +0.39). Pairs already noisy in baseline (~0.4-0.5) are essentially unchanged by DD
+(deltas ~ 0). So DD does not uniformly add error; it specifically degrades the low-error
+(prepared |0...0>) configurations, with the penalty growing with round depth.
+
+**Register note:** every PUB exposes only syn_r0 (6 bits) + data (7 bits); multi-round PUBs
+(R>1) therefore have their syndrome collapsed/overwritten into a single 6-bit register. The
+majority-parity P_L used here is computed from the data register only and is a provisional
+logical-error estimator, not a detector-graph decode (no frozen graph is bound to these job IDs;
+graph decode of these jobs remains EXPLORATORY). This is now recorded as hypothesis 9 below.
+
+| 9 | Multi-round syndrome overwrite into syn_r0 makes P_L a provisional estimator; true detector-graph decode could shift both arms | every PUB has only syn_r0(6b)+data(7b); R in {1..9} by pub structure | P_L still a real hardware-measured data-register parity statistic | frozen DEM/detector graph bound to these 4 job IDs; per-round registers | bind graph digest to submission receipts (ACT-13); re-decode with pymatching when graph recovered | OPEN (estimator caveat, EXPLORATORY if graph reconstructed) |
+| 10 | DD penalty concentrated on prepared |0...0> codeword cells, growing with round depth (asymmetric degradation) | |0...0> pubs: baseline ~0.035 flat vs dd 0.129->0.432 monotone in R; noisy pubs unchanged | per-qubit idle/pulse schedules per codeword mapping; per-edge fidelities | REP8: per-codeword stratified arms, interleaved, with pre/post ECHO bracketing | OPEN (new, sharpened by paired analysis) |
