@@ -31,6 +31,8 @@ verification = [
   "pytket-qiskit>=0.79.0",
   "qiskit>=2.6.0",
   "qiskit-aer>=0.18.0",
+  "pymatching",
+  "stim",
   "pytest>=9.0.0",
   "matplotlib>=3.10.0",
 ]
